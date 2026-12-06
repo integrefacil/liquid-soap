@@ -1,8 +1,18 @@
-const CACHE_NAME = "liquid-soap-v1";
+const CACHE_NAME = "liquid-soap-v4";
 
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./styles.css",
+  "./theme-olive.css",
+  "./shared.js",
+  "./vendor/basecoat/basecoat-luma.cdn.min.css",
+  "./vendor/basecoat/basecoat.min.js",
+  "./vendor/basecoat/sidebar.min.js",
+  "./fonts/inter-latin-400-normal.woff2",
+  "./fonts/inter-latin-500-normal.woff2",
+  "./fonts/inter-latin-600-normal.woff2",
+  "./fonts/inter-latin-700-normal.woff2",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -40,7 +50,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navegação: rede primeiro, cache como fallback offline.
+  // SPA: qualquer navegação usa o index HTML cacheado como fallback offline.
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -54,10 +64,23 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Demais assets: cache primeiro, rede como fallback.
+  // Assets: cache primeiro, atualizando em segundo plano quando há rede.
   event.respondWith(
     caches.match(request).then((cached) => {
-      if (cached) return cached;
+      if (cached) {
+        event.waitUntil(
+          fetch(request)
+            .then((response) => {
+              if (response.ok) {
+                const copy = response.clone();
+                return caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+              }
+            })
+            .catch(() => {})
+        );
+        return cached;
+      }
+
       return fetch(request).then((response) => {
         if (response.ok) {
           const copy = response.clone();
