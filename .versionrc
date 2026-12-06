@@ -1,0 +1,14 @@
+{
+  "types": [
+    { "type": "feat", "section": "Funcionalidades" },
+    { "type": "fix", "section": "Correções" },
+    { "type": "refactor", "section": "Refatorações" },
+    { "type": "perf", "section": "Performance" },
+    { "type": "docs", "section": "Documentação" },
+    { "type": "chore", "hidden": true },
+    { "type": "test", "hidden": true },
+    { "type": "build", "hidden": true },
+    { "type": "ci", "hidden": true },
+    { "type": "style", "hidden": true }
+  ]
+}

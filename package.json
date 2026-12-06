@@ -1,0 +1,10 @@
+{
+  "name": "liquid-soap",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Calculadora de sabão líquido concentrado a partir de óleo vegetal usado.",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:integrefacil/liquid-soap.git"
+  }
+}
