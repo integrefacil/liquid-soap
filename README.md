@@ -43,7 +43,7 @@ O fator de escala é `F = valor informado / quantidade base do insumo`. Todos os
 
 ## Diluição e engrossamento com sal
 
-A visão `#diluicao` monta o lote de sabão líquido a partir do volume final desejado (padrão 1 litro):
+A visão `#diluicao` monta o lote de sabão líquido a partir do volume final desejado em litros (padrão 1 litro; aceita decimais como 2,5, além dos atalhos 1/2/5/10 L):
 
 - **Xarope** = volume final ÷ (1 + proporção).
 - **Água (X)** = volume final − xarope.

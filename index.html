@@ -433,18 +433,25 @@
             <div class="target">
               <div class="target-copy">
                 <span class="target-label">Quero produzir</span>
-                <span class="target-hint">Volume final de sabão líquido diluído, em ml.</span>
+                <span class="target-hint">Volume final em litros. Aceita decimais, ex.: 2,5.</span>
               </div>
               <div class="input-group stepper target-stepper">
-                <input type="number" id="dilutionVolume" step="100" min="0" inputmode="numeric" value="1000" aria-label="Volume final desejado em ml">
-                <span class="unit" aria-hidden="true">ml</span>
-                <button type="button" class="btn step-btn" data-variant="ghost" data-size="icon-sm" data-dilution-step="-100" aria-label="Diminuir volume final">
+                <input type="text" id="dilutionLiters" inputmode="decimal" value="1" autocomplete="off" aria-label="Volume final desejado em litros">
+                <span class="unit" aria-hidden="true">L</span>
+                <button type="button" class="btn step-btn" data-variant="ghost" data-size="icon-sm" data-liters-step="-0.5" aria-label="Diminuir volume final">
                   <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
                 </button>
-                <button type="button" class="btn step-btn" data-variant="ghost" data-size="icon-sm" data-dilution-step="100" aria-label="Aumentar volume final">
+                <button type="button" class="btn step-btn" data-variant="ghost" data-size="icon-sm" data-liters-step="0.5" aria-label="Aumentar volume final">
                   <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
                 </button>
               </div>
+            </div>
+
+            <div class="chip-row liter-chips" id="literChips">
+              <button type="button" class="btn" data-variant="outline" data-size="sm" data-liters="1">1 L</button>
+              <button type="button" class="btn" data-variant="outline" data-size="sm" data-liters="2">2 L</button>
+              <button type="button" class="btn" data-variant="outline" data-size="sm" data-liters="5">5 L</button>
+              <button type="button" class="btn" data-variant="outline" data-size="sm" data-liters="10">10 L</button>
             </div>
 
             <div class="field ingredient">
@@ -911,6 +918,17 @@ function fmtSal(g) {
   return Number.isInteger(r) ? String(r) : String(r).replace(".", ",");
 }
 
+function formatLitersInput(liters) {
+  return String(Math.round((Number(liters) || 0) * 100) / 100).replace(".", ",");
+}
+
+// Aceita "2,5" e "2.5".
+function parseLitersInput(value) {
+  const text = String(value == null ? "" : value).trim();
+  if (!text) return NaN;
+  return parseFloat(text.replace(",", "."));
+}
+
 function clampDilution() {
   dilution.volumeFinal = Math.max(0, Math.round(Number(dilution.volumeFinal) || 0));
   dilution.ratio = Math.max(0, Math.round((Number(dilution.ratio) || 0) * 100) / 100);
@@ -922,13 +940,17 @@ function renderDilution() {
   const plan = dilutionPlan(dilution.volumeFinal, dilution.ratio);
   const salt = saltPlan(dilution.volumeFinal, dilution.saltPerLiter);
 
-  const volEl = document.getElementById("dilutionVolume");
+  const litersEl = document.getElementById("dilutionLiters");
   const ratioEl = document.getElementById("dilutionRatio");
   const saltEl = document.getElementById("dilutionSalt");
-  if (volEl && document.activeElement !== volEl) volEl.value = fmt(dilution.volumeFinal);
+  const liters = dilution.volumeFinal / 1000;
+  if (litersEl && document.activeElement !== litersEl) litersEl.value = formatLitersInput(liters);
   if (ratioEl && document.activeElement !== ratioEl) ratioEl.value = String(dilution.ratio);
   if (saltEl && document.activeElement !== saltEl) saltEl.value = fmt(dilution.saltPerLiter);
 
+  document.querySelectorAll("#literChips [data-liters]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(Number(btn.dataset.liters) === liters));
+  });
   document.querySelectorAll("#ratioChips [data-ratio]").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(Number(btn.dataset.ratio) === dilution.ratio));
   });
@@ -936,7 +958,6 @@ function renderDilution() {
     btn.setAttribute("aria-pressed", String(Number(btn.dataset.salt) === dilution.saltPerLiter));
   });
 
-  const liters = plan.volumeFinal / 1000;
   const subtitle = document.getElementById("recipeSubtitle");
   if (subtitle) {
     subtitle.textContent = `Para ${fmtLitros(liters)} litro${liters === 1 ? "" : "s"} de sabão líquido.`;
@@ -1034,16 +1055,16 @@ function renderSaltGuide(salt, plan) {
 }
 
 function bindDilution() {
-  const volEl = document.getElementById("dilutionVolume");
+  const litersEl = document.getElementById("dilutionLiters");
   const ratioEl = document.getElementById("dilutionRatio");
   const saltEl = document.getElementById("dilutionSalt");
 
-  if (volEl) {
-    volEl.addEventListener("input", () => {
-      const v = parseFloat(volEl.value);
-      if (Number.isFinite(v)) { dilution.volumeFinal = v; renderDilution(); }
+  if (litersEl) {
+    litersEl.addEventListener("input", () => {
+      const v = parseLitersInput(litersEl.value);
+      if (Number.isFinite(v)) { dilution.volumeFinal = v * 1000; renderDilution(); }
     });
-    volEl.addEventListener("blur", renderDilution);
+    litersEl.addEventListener("blur", renderDilution);
   }
   if (ratioEl) {
     ratioEl.addEventListener("input", () => {
@@ -1060,6 +1081,13 @@ function bindDilution() {
     saltEl.addEventListener("blur", renderDilution);
   }
 
+  document.querySelectorAll("#literChips [data-liters]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      dilution.volumeFinal = Number(btn.dataset.liters) * 1000;
+      renderDilution();
+    });
+  });
+
   document.querySelectorAll("#ratioChips [data-ratio]").forEach((btn) => {
     btn.addEventListener("click", () => {
       dilution.ratio = Number(btn.dataset.ratio);
@@ -1074,10 +1102,11 @@ function bindDilution() {
     });
   });
 
-  document.querySelectorAll("[data-dilution-step]").forEach((btn) => {
+  document.querySelectorAll("[data-liters-step]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const step = Number(btn.dataset.dilutionStep);
-      dilution.volumeFinal = Math.max(0, Math.round(dilution.volumeFinal) + step);
+      const step = Number(btn.dataset.litersStep);
+      const next = Math.max(0, Math.round((dilution.volumeFinal / 1000 + step) * 100) / 100);
+      dilution.volumeFinal = next * 1000;
       renderDilution();
     });
   });

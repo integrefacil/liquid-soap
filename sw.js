@@ -1,4 +1,4 @@
-const CACHE_NAME = "liquid-soap-v4";
+const CACHE_NAME = "liquid-soap-v5";
 
 const APP_SHELL = [
   "./",

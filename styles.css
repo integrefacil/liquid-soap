@@ -758,6 +758,11 @@ body {
   color: var(--primary-foreground);
 }
 
+.liter-chips {
+  margin-top: -.5rem;
+  margin-bottom: 1rem;
+}
+
 .recipe-list {
   display: grid;
   gap: .5rem;
