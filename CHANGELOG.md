@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.1.0](https://github.com/integrefacil/liquid-soap/compare/v1.0.0...v2.1.0) (2026-12-07)
+
+
+### Funcionalidades
+
+* **app:** migrar painel para React com shadcn e React Aria ([a7a5ca8](https://github.com/integrefacil/liquid-soap/commit/a7a5ca839bbe4190d5d6b114e277e9e6714ccb00))
+* **diluicao:** permitir informar volume final em litros ([420910c](https://github.com/integrefacil/liquid-soap/commit/420910c351681c853312bf71b25b59b9d978095c))
+
+
+### Documentação
+
+* **readme:** documentar stack React, tema e deploy ([09ea0be](https://github.com/integrefacil/liquid-soap/commit/09ea0beac220b9f89eb423624038843e2fb030e7))
+
 ## 1.0.0 (2026-12-06)
 
 
