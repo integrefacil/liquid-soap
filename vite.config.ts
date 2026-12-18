@@ -45,7 +45,7 @@ export default defineConfig({
           {
             name: "Preços dos insumos",
             short_name: "Preços",
-            url: "./#precos",
+            url: "./#/precos",
           },
         ],
       },
