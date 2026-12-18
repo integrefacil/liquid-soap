@@ -71,6 +71,10 @@ export function itemCost(
   return (quantity / 1000) * price;
 }
 
+/** Doses de uso por balde de 5 L (ml de concentrado). */
+export const DOSE_5L_LIGHT = 35;
+export const DOSE_5L_HEAVY = 50;
+
 export interface CostSummary {
   total: number | null;
   pricedCount: number;
@@ -100,8 +104,8 @@ export function costSummary(values: RecipeValues, prices: Prices): CostSummary {
     pricedCount,
     missingCount: INGREDIENT_KEYS.length - pricedCount,
     perLiterConcentrate: perMl != null ? perMl * 1000 : null,
-    perDoseLight: perMl != null ? perMl * 35 : null,
-    perDoseHeavy: perMl != null ? perMl * 50 : null,
+    perDoseLight: perMl != null ? perMl * DOSE_5L_LIGHT : null,
+    perDoseHeavy: perMl != null ? perMl * DOSE_5L_HEAVY : null,
   };
 }
 

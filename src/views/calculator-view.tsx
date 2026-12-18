@@ -6,12 +6,16 @@ import { RotateCcw, TriangleAlert } from "lucide-react";
 import {
   BASE,
   DEFAULT_RECIPE,
+  DOSE_5L_HEAVY,
+  DOSE_5L_LIGHT,
   INGREDIENT_KEYS,
   RECIPE_KEYS,
   costSummary,
+  dilutionPlan,
   formatBRL,
   formatLiters,
   formatQuantity,
+  getConcentrationPreset,
   itemCost,
   scaleRecipe,
   type RecipeKey,
@@ -21,7 +25,7 @@ import {
   type CostSummary,
 } from "@/lib/soap";
 import { recipeSchema, type RecipeFormValues } from "@/lib/schemas";
-import { recipeStore, useStore, pricesStore } from "@/lib/store";
+import { concentrationStore, recipeStore, useStore, pricesStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -237,13 +241,18 @@ function QuantityField({
 }
 
 function SummaryCard({ values }: { values: RecipeValues }) {
+  const concentration = useStore(concentrationStore);
+  const preset = getConcentrationPreset(concentration);
   const liters = values.volume_concentrado / 1000;
+  const oneLiter = dilutionPlan(1000, preset.ratio);
+  const lightPerLiter = DOSE_5L_LIGHT / 5;
+  const heavyPerLiter = DOSE_5L_HEAVY / 5;
 
   return (
     <Card className="self-start">
       <CardHeader>
         <CardTitle>Resumo &amp; dosagem</CardTitle>
-        <CardDescription>Volume e diluição do concentrado.</CardDescription>
+        <CardDescription>Volume, diluição do concentrado e dose de lavagem.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-5">
         <div className="rounded-lg border bg-muted/40 p-4">
@@ -263,17 +272,37 @@ function SummaryCard({ values }: { values: RecipeValues }) {
 
         <div className="grid gap-1 rounded-lg border bg-card p-4">
           <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            Diluição para 1 litro
+            Diluição do concentrado (1 L)
           </span>
           <div className="flex items-end gap-1">
-            <span className="text-2xl leading-none font-semibold tabular-nums">7</span>
+            <span className="text-2xl leading-none font-semibold tabular-nums">
+              {formatQuantity(oneLiter.xarope)}
+            </span>
             <span className="pb-0.5 text-sm text-muted-foreground">ml de concentrado</span>
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            + 993 ml de água — dose leve (35 ml / 5 L)
+            + {formatQuantity(oneLiter.agua)} ml de água — concentração{" "}
+            {preset.name.toLowerCase()}
+          </p>
+        </div>
+
+        <div className="grid gap-1 rounded-lg border bg-card p-4">
+          <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            Dose de lavagem
+          </span>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Leve:{" "}
+            <strong className="font-semibold text-foreground">
+              {formatQuantity(lightPerLiter)} ml
+            </strong>{" "}
+            por litro ({DOSE_5L_LIGHT} ml / 5 L)
           </p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Dose pesada: 10 ml + 990 ml de água (50 ml / 5 L)
+            Pesada:{" "}
+            <strong className="font-semibold text-foreground">
+              {formatQuantity(heavyPerLiter)} ml
+            </strong>{" "}
+            por litro ({DOSE_5L_HEAVY} ml / 5 L)
           </p>
         </div>
       </CardContent>
