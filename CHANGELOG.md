@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.1.1](https://github.com/integrefacil/liquid-soap/compare/v2.1.0...v2.1.1) (2026-12-18)
+
+
+### Correções
+
+* **calculadora:** separar diluicao e dose no resumo ([a2daa0f](https://github.com/integrefacil/liquid-soap/commit/a2daa0f5d4bd509f761379b16c05ac1737b10ea1))
+* **pwa:** usar rota canonica no atalho de precos ([170314a](https://github.com/integrefacil/liquid-soap/commit/170314addbdedf7dd97020240b2589296441f0ea))
+
 ## [2.1.0](https://github.com/integrefacil/liquid-soap/compare/v1.0.0...v2.1.0) (2026-12-07)
 
 
